@@ -1,24 +1,28 @@
-// ============ RESTOHUB API CONFIGURATION ============
-// Automatically detects API base URL based on deployment environment
+// ============ RESTOHUB CONFIGURATION FOR INFINITYFREE + EXTERNAL BACKEND ============
+// Update BACKEND_URL with your actual backend URL (Railway, Render, etc.)
 
-const API_CONFIG = {
+const CONFIG = {
+  // 🔧 CHANGE THIS: Your backend API URL
+  BACKEND_URL: 'https://your-backend-app.up.railway.app', // Replace with your Railway/Render URL
+
   // Automatically set based on environment
   API_BASE: (() => {
-    // In development: http://localhost:5000
-    // In production on Railway: https://your-app.up.railway.app
-    const isDevelopment = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    
-    if (isDevelopment) {
-      return 'http://localhost:5000/api';
+    // In production on InfinityFree: use external backend
+    const isInfinityFree = window.location.hostname.includes('infinityfree') ||
+                          window.location.hostname.includes('epizy.com');
+
+    if (isInfinityFree) {
+      return CONFIG.BACKEND_URL + '/api';
     } else {
-      // Production: use same origin (Railway serves both frontend and backend)
-      return `${window.location.origin}/api`;
+      // Development fallback
+      return 'http://localhost:5000/api';
     }
   })()
 };
 
 // Export for use
-const API_BASE = API_CONFIG.API_BASE;
+const API_BASE = CONFIG.API_BASE;
 
+console.log('[RestoHub Config] Backend URL:', CONFIG.BACKEND_URL);
 console.log('[RestoHub Config] API Base URL:', API_BASE);
 console.log('[RestoHub Config] Environment:', window.location.hostname);
