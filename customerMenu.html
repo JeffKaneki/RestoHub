@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Menu - RestoHub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      display: block !important;
+      flex: none !important;
+    }
+
+    .customer-menu-container {
+      width: 100%;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+      padding: 40px 20px;
+      display: block;
+    }
+
+    .customer-menu-header {
+      text-align: center;
+      color: white;
+      margin-bottom: 50px;
+    }
+
+    .customer-menu-header h1 {
+      font-size: 3rem;
+      margin-bottom: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .customer-menu-header p {
+      font-size: 1.3rem;
+      color: #ecf0f1;
+      font-style: italic;
+      font-weight: 300;
+    }
+
+    .menu-container {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 0;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+
+    .menu-card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-12px) scale(1.02);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .menu-card-image {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+      transition: transform 0.4s ease;
+    }
+
+    .menu-card:hover .menu-card-image {
+      transform: scale(1.08);
+    }
+
+    .menu-card-content {
+      padding: 25px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      background: white;
+    }
+
+    .menu-card-name {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 8px;
+      text-transform: capitalize;
+      letter-spacing: 0.5px;
+    }
+
+    .menu-card-description {
+      font-size: 0.95rem;
+      color: #7f8c8d;
+      margin-bottom: 15px;
+      flex-grow: 1;
+      line-height: 1.5;
+    }
+
+    .menu-card-price {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #27ae60;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .view-only-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      text-align: center;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+    }
+
+    .back-button {
+      display: inline-block;
+      margin-bottom: 30px;
+      padding: 14px 28px;
+      background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: all 0.3s;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(39, 174, 96, 0.3);
+    }
+
+    .back-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(39, 174, 96, 0.4);
+    }
+
+    .no-items-message {
+      text-align: center;
+      color: white;
+      font-size: 1.3rem;
+      padding: 60px 20px;
+      font-weight: 300;
+    }
+
+    .category-section {
+      margin-bottom: 50px;
+    }
+
+    .category-title {
+      color: white;
+      font-size: 2rem;
+      margin-bottom: 30px;
+      padding-bottom: 15px;
+      border-bottom: 4px solid #27ae60;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 30px;
+    }
+
+    @media (max-width: 1024px) {
+      .menu-grid, .category-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 25px;
+      }
+      .customer-menu-header h1 {
+        font-size: 2.3rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .menu-grid, .category-grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+      }
+      .menu-card-content {
+        padding: 18px;
+      }
+      .customer-menu-header h1 {
+        font-size: 2rem;
+      }
+      .category-title {
+        font-size: 1.6rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .menu-grid, .category-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+      .customer-menu-container {
+        padding: 20px 12px;
+      }
+      .customer-menu-header h1 {
+        font-size: 1.6rem;
+      }
+      .customer-menu-header p {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="customer-menu-container">
+  <div class="menu-container">
+    <a href="index.html" class="back-button">← Back</a>
+    
+    <div class="customer-menu-header">
+      <h1>RestoHub Menu</h1>
+      <p>"Mapapa ungol ka sa sarap!"</p>
+    </div>
+
+    <div id="menuDisplay"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+  // Default menu data as fallback
+  const defaultMenu = [
+    {name: 'Burger', price: 120, image: 'images/menu/burger.jpg', category: 'Main Course'},
+    {name: 'Fries', price: 80, image: 'images/menu/fries.jpg', category: 'Side Dishes'},
+    {name: 'Pizza', price: 280, image: 'images/menu/pizza.jpg', category: 'Main Course'},
+    {name: 'Fried Chicken', price: 150, image: 'images/menu/fried chicken.jpg', category: 'Main Course'},
+    {name: 'Spaghetti', price: 140, image: 'images/menu/spaghetti.jpg', category: 'Pasta'},
+    {name: 'Carbonara', price: 160, image: 'images/menu/carbonara.jpg', category: 'Pasta'},
+    {name: 'Chicken Adobo', price: 180, image: 'images/menu/chicken adobo.jpg', category: 'Filipino Favorites'},
+    {name: 'Pork Adobo', price: 200, image: 'images/menu/pork adobo.jpg', category: 'Filipino Favorites'},
+    {name: 'Chicken Fried Rice', price: 130, image: 'images/menu/chicken fried rice.jpg', category: 'Rice Dishes'},
+    {name: 'Plain Rice', price: 35, image: 'images/menu/plain rice.jpg', category: 'Rice Dishes'},
+    {name: 'Ribeye Steak', price: 450, image: 'images/menu/ribeye steak.jpg', category: 'Premium'},
+    {name: 'Coca Cola', price: 50, image: 'images/menu/coca cola.jpg', category: 'Beverages'},
+    {name: 'Fruit Soda', price: 45, image: 'images/menu/fruit soda.jpg', category: 'Beverages'},
+    {name: 'Glass of Wine', price: 150, image: 'images/menu/glass of wine.jpeg', category: 'Beverages'}
+  ];
+
+  let customerMenuData = [];
+  const MENU_API_URL = `${API_BASE}/menu`;
+
+  async function loadMenuFromAPI() {
+    try {
+      const response = await fetch(MENU_API_URL, { credentials: 'include' });
+      const data = await response.json();
+      if (data.success && Array.isArray(data.menu) && data.menu.length > 0) {
+        customerMenuData = data.menu.map(item => ({
+          name: item.name || 'Unnamed Item',
+          price: Number(item.price || 0),
+          image: item.image_url || item.image_path || 'images/menu/default.jpg',
+          category: item.category || 'Uncategorized'
+        }));
+        return;
+      }
+      console.warn('Customer menu API returned no items or failed, falling back to local data.');
+    } catch (error) {
+      console.warn('Failed to load customer menu from API:', error);
+    }
+
+    const savedMenu = localStorage.getItem('restoMenu');
+    if (savedMenu) {
+      try {
+        customerMenuData = JSON.parse(savedMenu);
+      } catch (e) {
+        customerMenuData = defaultMenu;
+      }
+    } else {
+      customerMenuData = defaultMenu;
+    }
+  }
+
+  function displayMenu() {
+    const menuDisplay = document.getElementById('menuDisplay');
+    
+    if (!customerMenuData || customerMenuData.length === 0) {
+      menuDisplay.innerHTML = '<div class="no-items-message">No items available in the menu yet.</div>';
+      return;
+    }
+
+    // Group items by category
+    const categories = {};
+    customerMenuData.forEach(item => {
+      if (!categories[item.category]) {
+        categories[item.category] = [];
+      }
+      categories[item.category].push(item);
+    });
+
+    // Display each category with its items
+    let html = '';
+    Object.keys(categories).sort().forEach(category => {
+      html += `<div class="category-section"><div class="category-title">${category}</div><div class="category-grid">`;
+      
+      categories[category].forEach(item => {
+        html += `<div class="menu-card"><img src="${item.image}" alt="${item.name}" class="menu-card-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22240%22%3E%3Crect fill=%22%23ddd%22 width=%22320%22 height=%22240%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 font-family=%22Arial%22 font-size=%2218%22 fill=%22%23999%22%3EImage not found%3C/text%3E%3C/svg%3E'"><div class="menu-card-content"><div class="menu-card-name">${item.name}</div><div class="menu-card-price">₱${item.price.toFixed(2)}</div><div class="view-only-badge">📖 View Only</div></div></div>`;
+      });
+
+      html += `</div></div>`;
+    });
+
+    menuDisplay.innerHTML = html;
+  }
+
+  // Load menu when page loads
+  window.addEventListener('DOMContentLoaded', async function() {
+    await loadMenuFromAPI();
+    displayMenu();
+  });
+</script>
+
+</body>
+</html>
