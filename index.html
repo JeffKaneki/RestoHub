@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RestoHub System</title>
+<link rel="stylesheet" href="style.css">
+<script>
+  (function() {
+    const session = sessionStorage.getItem('currentSession');
+    if (!session) {
+      window.location.href = 'loginUI.html';
+    }
+  })();
+</script>
+</head>
+<body style="display: block;" id="mainBody">
+
+<div id="appContainer" class="app-container" style="visibility: visible;">
+<div class="sidebar">
+<h2>RestoHub</h2>
+<h5>"Mapapa ungol ka sa sarap!"</h5>
+<ul>
+<li onclick="showPage('dashboard')">Dashboard</li>
+<li onclick="showPage('orders')">POS</li>
+<li onclick="showPage('menu')" id="menuMenuItem">Menu</li>
+<li onclick="showPage('tables')" id="tablesMenuItem">Tables</li>
+<li onclick="showPage('staff')" id="staffMenuItem" style="display:none;">Staff</li>
+<li onclick="window.open('customerMenu.html')">Customer Menu</li>
+<li class="logout-item" onclick="logout()">Logout</li>
+</ul>
+</div>
+
+<div class="main">
+<div class="topbar"><h2 id="title">POS</h2></div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="content">
+  <h2>Dashboard</h2>
+  <div class="dashboard-grid">
+    <div class="dashboard-card" style="cursor:pointer;" onclick="openEarningsByDatePanel()">
+      <h3>Today's Earnings</h3>
+      <p>₱<span id="dashboardEarnings">0</span></p>
+      <p style="font-size:0.8em;color:#7f8c8d;margin:8px 0 0 0;">(Click for details)</p>
+    </div>
+    <div class="dashboard-card">
+      <h3>Total Customers</h3>
+      <p><span id="dashboardCustomers">0</span></p>
+    </div>
+    <div class="dashboard-card">
+      <h3>Orders Served</h3>
+      <p><span id="dashboardOrders">0</span></p>
+    </div>
+    <div class="dashboard-card">
+      <h3>Table Status</h3>
+      <p><span id="dashboardTables">0 / 0 available</span></p>
+    </div>
+  </div>
+  <div class="monthly-income-tracker" style="background:white;padding:20px;border-radius:8px;margin-top:20px;box-shadow:0 2px 10px rgba(0,0,0,0.1);">
+    <h3>Monthly Income & Customer Tracker</h3>
+    <div id="monthlyChart" style="display:flex;align-items:flex-end;justify-content:space-around;height:300px;gap:10px;padding:20px;background:#f9f9f9;border-radius:8px;position:relative;">
+      <!-- Chart bars will be rendered here -->
+    </div>
+    <div id="monthlyStats" style="margin-top:20px;display:grid;grid-template-columns:repeat(2,1fr);gap:15px;">
+      <!-- Stats will be rendered here -->
+    </div>
+  </div>
+  <div class="history-panel" style="cursor:pointer;" onclick="openFullHistoryModal()">
+    <h3>Customer History <span style="font-size:0.8em;color:#7f8c8d;">(Click for full history)</span></h3>
+    <div id="historyList" class="history-list"></div>
+  </div>
+</div>
+
+<!-- POS -->
+<div id="orders" class="content active">
+<div class="cart">
+<h3>Cart <span id="cartCount" style="background:#27ae60;color:white;padding:2px 8px;border-radius:10px;font-size:0.8em;">0 items</span></h3>
+<div id="cartItems"></div>
+<p>Total: ₱<span id="total">0</span></p>
+<div style="background:#f0f0f0; padding:12px; border-radius:5px; margin:10px 0; border-left:4px solid #27ae60;">
+  <p style="margin:0 0 5px 0; color:#7f8c8d; font-size:0.9em;">Receipt ID</p>
+  <p style="margin:0; font-weight:bold; font-size:1.1em; color:#27ae60;" id="receiptIdDisplay">--GENERATING--</p>
+</div>
+
+<!-- TABLE SELECTION -->
+<div style="background:#fff;padding:12px;border-radius:5px;margin:10px 0;border:2px solid #bdc3c7;">
+  <p style="margin:0 0 10px 0; color:#7f8c8d; font-size:0.9em;font-weight:600;">Table Selection (Dine-In)</p>
+  <div id="availableTablesCart" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px;"></div>
+  <div id="selectedTableDisplay" style="text-align:center;color:#27ae60;font-weight:600;font-size:0.95em;min-height:20px;margin-top:8px;"></div>
+</div>
+<label for="partySize">Party Size:</label>
+<input type="number" id="partySize" min="1" value="1">
+<button class="add" onclick="checkout()">Checkout</button>
+</div>
+
+<h2>Menu</h2>
+<div class="filter-bar" style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;">
+  <input type="text" id="menuSearch" placeholder="Search menu..." onkeyup="debouncedFilter()" style="padding:10px;border:1px solid #ddd;border-radius:5px;flex:1;min-width:150px;">
+  <select id="categoryFilter" onchange="filterMenu()" style="padding:10px;border:1px solid #ddd;border-radius:5px;min-width:150px;">
+    <option value="">All Categories</option>
+    <option value="Main Course">Main Course</option>
+    <option value="Side Dishes">Side Dishes</option>
+    <option value="Pasta">Pasta</option>
+    <option value="Filipino Favorites">Filipino Favorites</option>
+    <option value="Rice Dishes">Rice Dishes</option>
+    <option value="Premium">Premium</option>
+    <option value="Beverages">Beverages</option>
+  </select>
+</div>
+<div class="grid" id="menuGrid"></div>
+</div>
+
+<!-- MENU -->
+<div id="menu" class="content">
+  <div style="background:#fff;padding:15px;border-radius:8px;margin-top:20px;border:1px solid #ddd;">
+  <h3>Add New Menu Item</h3>
+  <input type="text" id="foodName" placeholder="Food name" style="display:block;margin:10px 0;padding:10px;width:100%;border:1px solid #ddd;border-radius:5px;">
+  <input type="number" id="foodPrice" placeholder="Price" style="display:block;margin:10px 0;padding:10px;width:100%;border:1px solid #ddd;border-radius:5px;">
+  <select id="foodCategory" style="display:block;margin:10px 0;padding:10px;width:100%;border:1px solid #ddd;border-radius:5px;">
+    <option value="Main Course">Main Course</option>
+    <option value="Side Dishes">Side Dishes</option>
+    <option value="Pasta">Pasta</option>
+    <option value="Filipino Favorites">Filipino Favorites</option>
+    <option value="Rice Dishes">Rice Dishes</option>
+    <option value="Premium">Premium</option>
+    <option value="Beverages">Beverages</option>
+  </select>
+  <div style="margin:10px 0;">
+    <label style="display:block;margin-bottom:5px;">Has Size Variants?</label>
+    <input type="checkbox" id="hasSizes" onchange="toggleSizePricing()" style="margin-right:10px;"><span style="color:#7f8c8d;font-size:0.9em;">Enable Small/Medium/Large pricing</span>
+  </div>
+  <div id="sizePrices" style="display:none;margin:10px 0;padding:10px;background:#f9f9f9;border-radius:5px;">
+    <input type="number" id="smallPrice" placeholder="Small price" style="width:30%;margin-right:2%;padding:8px;border:1px solid #ddd;border-radius:5px;">
+    <input type="number" id="mediumPrice" placeholder="Medium price" style="width:30%;margin-right:2%;padding:8px;border:1px solid #ddd;border-radius:5px;">
+    <input type="number" id="largePrice" placeholder="Large price" style="width:30%;padding:8px;border:1px solid #ddd;border-radius:5px;">
+  </div>
+  <div style="margin:10px 0;">
+    <label style="display:block;margin-bottom:5px;">Has Flavor Variants?</label>
+    <input type="checkbox" id="hasFlavors" onchange="toggleFlavorOptions()" style="margin-right:10px;"><span style="color:#7f8c8d;font-size:0.9em;">Enable flavor/topping options</span>
+  </div>
+  <div id="flavorOptions" style="display:none;margin:10px 0;padding:10px;background:#f9f9f9;border-radius:5px;">
+    <input type="text" id="flavorList" placeholder="Enter flavors separated by comma (e.g., Pepperoni, Hawaiian, BBQ)" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:5px;">
+  </div>
+  <div style="margin:15px 0;padding:15px;background:#f9f9f9;border:2px dashed #27ae60;border-radius:5px;text-align:center;">
+    <label for="foodImage" style="cursor:pointer;display:block;">
+      <span style="color:#27ae60;font-weight:bold;">📷 Click to select image (REQUIRED)</span>
+      <input type="file" id="foodImage" accept="image/*" onchange="handleImageSelect(event)" style="display:none;">
+      <div id="imageFileName" style="color:#7f8c8d;font-size:0.9rem;margin-top:5px;"></div>
+    </label>
+  </div>
+  <button class="add" onclick="addMenu()" style="width:100%;padding:12px;background:#27ae60;color:white;border:none;border-radius:5px;cursor:pointer;font-weight:bold;">Add Food</button>
+</div>
+<h2>Menu Management</h2>
+<div class="filter-bar" style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+  <input type="text" id="menuManagementSearch" placeholder="Search menu items..." onkeyup="renderMenuList()" style="padding:10px;border:1px solid #ddd;border-radius:5px;flex:1;min-width:150px;">
+  <select id="menuManagementCategoryFilter" onchange="renderMenuList()" style="padding:10px;border:1px solid #ddd;border-radius:5px;min-width:150px;">
+    <option value="">All Categories</option>
+    <option value="Main Course">Main Course</option>
+    <option value="Side Dishes">Side Dishes</option>
+    <option value="Pasta">Pasta</option>
+    <option value="Filipino Favorites">Filipino Favorites</option>
+    <option value="Rice Dishes">Rice Dishes</option>
+    <option value="Premium">Premium</option>
+    <option value="Beverages">Beverages</option>
+  </select>
+</div>
+<div id="menuList"></div>
+<button onclick="restoreDefaultMenu()" style="margin-top:20px;padding:10px 20px;background:#e74c3c;color:white;border:none;border-radius:5px;cursor:pointer;">🔄 Restore Default Menu</button>
+
+</div>
+
+<!-- TABLES -->
+<div id="tables" class="content">
+<h2>Tables</h2>
+<div class="table-grid" id="tableGrid"></div>
+
+<div class="queue">
+<h3>Waiting Queue</h3>
+<div id="queueList"></div>
+</div>
+</div>
+
+<!-- MODAL FOR EARNINGS BY DATE -->
+<div id="earningsByDateModal" class="modal" style="display:none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Earnings Details by Date</h3>
+      <span class="modal-close" onclick="closeEarningsByDatePanel()">&times;</span>
+    </div>
+    <div class="modal-body">
+      <div style="background:#f0f0f0;padding:15px;border-radius:8px;margin-bottom:20px;">
+        <p style="margin:0 0 5px 0;color:#7f8c8d;font-size:0.9em;">Top Earning Day</p>
+        <p style="margin:0;font-weight:700;font-size:1.3em;color:#e74c3c;" id="topEarningDay">--</p>
+      </div>
+      <h4 style="margin-top:20px;margin-bottom:10px;color:#2c3e50;">Earnings Distribution</h4>
+      <div id="earningsByDateChart" style="display:flex;align-items:flex-end;justify-content:space-around;height:250px;gap:8px;padding:20px;background:#fff9f0;border-radius:8px;border:1px solid #ffe6cc;position:relative;margin-bottom:20px;"></div>
+      <h4 style="margin-top:20px;margin-bottom:10px;color:#2c3e50;">Daily Breakdown</h4>
+      <div id="earningsByDateTable" style="background:#fff;border:1px solid #ecf0f1;border-radius:8px;max-height:300px;overflow-y:auto;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="delete" onclick="closeEarningsByDatePanel()" style="margin:0;width:auto;">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FOR FULL CUSTOMER HISTORY -->
+<div id="fullHistoryModal" class="modal" style="display:none;">
+  <div class="modal-content" style="max-width:700px;">
+    <div class="modal-header">
+      <h3>Complete Customer History</h3>
+      <span class="modal-close" onclick="closeFullHistoryModal()">&times;</span>
+    </div>
+    <div class="modal-body">
+      <input type="text" id="historySearchInput" placeholder="Search by Receipt ID..." onkeyup="searchHistory()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;margin-bottom:15px;font-size:0.95em;">
+      <div style="background:#f0f0f0;padding:10px;border-radius:6px;margin-bottom:15px;text-align:center;color:#7f8c8d;font-size:0.9em;">
+        Total Records: <strong id="totalHistoryCount">0</strong> | Filtered: <strong id="filteredHistoryCount">0</strong>
+      </div>
+      <div id="fullHistoryList" style="max-height:400px;overflow-y:auto;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="delete" onclick="closeFullHistoryModal()" style="margin:0;width:auto;">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FOR TABLE SELECTION -->
+<div id="tableSelectionModal" class="modal" style="display:none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Assign Customer to Table</h3>
+      <span class="modal-close" onclick="closeTableSelectionModal()">&times;</span>
+    </div>
+    <div class="modal-body">
+      <p id="customerInfoText"></p>
+      <h4 style="margin-top:20px;margin-bottom:10px;">Select Available Table:</h4>
+      <div id="availableTablesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="delete" onclick="closeTableSelectionModal()" style="margin:0;width:auto;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- STAFF -->
+<div id="staff" class="content">
+<h2>Staff Management</h2>
+<div id="staffContent"></div>
+</div>
+
+</div>
+</div>
+
+<script src="common.js"></script>
+<script src="api-service.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
